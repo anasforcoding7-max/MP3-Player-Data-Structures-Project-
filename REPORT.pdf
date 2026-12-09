@@ -1,0 +1,60 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Length 1101 >>
+stream
+BT
+/F1 12 Tf
+50 790 Td
+17 TL
+(MP3 MUSIC PLAYER - DESIGN REPORT) Tj T*
+() Tj T*
+(OVERVIEW) Tj T*
+(A basic C++ console music player. Enter a name and select an action from the menu.) Tj T*
+() Tj T*
+(DATA STRUCTURES) Tj T*
+(- Fixed arrays store songs and playlists.) Tj T*
+(- A doubly linked list stores each playlist's song IDs.) Tj T*
+(- A stack template stores search and recent-play history.) Tj T*
+(- A tree template provides pre-order, in-order, and post-order traversal.) Tj T*
+() Tj T*
+(FEATURES) Tj T*
+(Create, add, delete, display, and count playlists and songs; search; play songs; view history;) Tj T*
+(sort by plays or recency; rename/delete playlists; and show the top five played songs.) Tj T*
+() Tj T*
+(FILES) Tj T*
+(musics.txt stores id|title|artist|plays. playlist.txt stores playlist names and song IDs.) Tj T*
+(The program reads and writes both files. Histories last only for the current session.) Tj T*
+() Tj T*
+(BUILD) Tj T*
+(g++ -std=c++17 main.cpp -o mp3_player.exe) Tj T*
+(.\\mp3_player.exe) Tj T*
+() Tj T*
+(Capture screenshots from the running program for submission.) Tj T*
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000311 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1463
+%%EOF
