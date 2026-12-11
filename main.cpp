@@ -6,10 +6,11 @@
 using namespace std;
 
 static void menu() {
-    cout << "\n1 Create playlist\n2 Add song\n3 Delete song\n4 Display playlist\n5 Count songs\n6 Playlist traversal\n7 Search\n8 Search history\n9 Last played\n10 Sort\n11 Play song\n12 Rename/delete playlist\n13 Top five played\n0 Exit\nChoice: ";
+    cout << "\n1 Create playlist\n2 Add song\n3 Delete song\n4 Display playlist\n5 Count songs\n6 Shuffle (tree traversal)\n7 Search\n8 Search history\n9 Last played\n10 Sort\n11 Play song\n12 Rename/delete playlist\n13 Top five played\n0 Exit\nChoice: ";
 }
 
-int main() {
+int main(int argc, char* argv[]) {
+    setDataFolder(argc > 0 ? argv[0] : ".");
     loadSongs();
     loadLists();
     cout << "Username: ";
@@ -39,9 +40,11 @@ int main() {
             int sort = readNumber();
             if (sort == 3) { if (!played.size()) cout << "No songs played yet.\n"; for (int i = 0; i < played.size(); ++i) showSong(played.recent(i)); }
             else if (sort == 1 || sort == 2) {
+                Song ordered[MAX_SONGS];
+                for (int i = 0; i < songCount; ++i) ordered[i] = songs[i];
                 for (int i = 0; i < songCount; ++i) for (int j = i + 1; j < songCount; ++j)
-                    if ((sort == 1 && songs[i].plays < songs[j].plays) || (sort == 2 && songs[i].plays > songs[j].plays)) { Song temp = songs[i]; songs[i] = songs[j]; songs[j] = temp; }
-                for (int i = 0; i < songCount; ++i) cout << songs[i].plays << " plays: " << songs[i].title << '\n';
+                    if ((sort == 1 && ordered[i].plays < ordered[j].plays) || (sort == 2 && ordered[i].plays > ordered[j].plays)) { Song temp = ordered[i]; ordered[i] = ordered[j]; ordered[j] = temp; }
+                for (int i = 0; i < songCount; ++i) cout << ordered[i].plays << " plays: " << ordered[i].title << '\n';
             } else cout << "Invalid choice.\n";
         }
         else if (choice == 11) playSong();

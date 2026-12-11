@@ -1,12 +1,12 @@
 ﻿# MP3 Music Player
 
-A basic C++ console project. Build and run from this folder:
+A basic C++ console project. Build and run with:
 
 ```powershell
 g++ -std=c++17 main.cpp player.cpp playlists.cpp data_structures.cpp -o mp3_player.exe
 .\mp3_player.exe
 ```
 
-It uses fixed arrays for songs and playlists, a doubly linked list for playlist songs, a stack template for search and play history, and a tree template for playlist traversal. The menu includes playlist create/add/delete/display/count, search, play, history, sorting, playlist rename/delete, and top five played.
+The program reads and writes `musics.txt` and `playlist.txt` beside the executable, even when launched from a different working folder.
 
-`musics.txt` stores songs as `id|title|artist|plays`. `playlist.txt` stores playlists. The program reads and writes both files.
+Playlists store song IDs in a doubly linked list and reject duplicate songs. For traversal, a binary tree is filled level by level in playlist order, then shown in pre-order, in-order, or post-order. The project also uses a stack template for search and play history, and fixed arrays for songs and playlists.

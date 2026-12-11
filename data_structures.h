@@ -27,6 +27,7 @@ public:
     SongList(const SongList&) = delete;
     SongList& operator=(const SongList&) = delete;
     void add(int id);
+    bool contains(int id) const;
     int get(int position) const;
     void clear();
     void moveFrom(SongList& other);
@@ -52,7 +53,6 @@ class Tree {
         explicit Node(T v) : value(v), left(nullptr), right(nullptr) {}
     };
     Node *root = nullptr;
-    void add(Node *&node, T value);
     void print(Node *node, int order) const;
     void clear(Node *node);
 

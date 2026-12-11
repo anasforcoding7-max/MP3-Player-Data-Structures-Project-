@@ -1,11 +1,22 @@
 #include "player.h"
 
 #include <cctype>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <limits>
 
 using namespace std;
+
+static filesystem::path dataFolder;
+
+void setDataFolder(const char* executablePath) {
+    dataFolder = filesystem::absolute(executablePath).parent_path();
+}
+
+static string dataFile(const char* name) {
+    return (dataFolder / name).string();
+}
 
 Song songs[MAX_SONGS];
 int songCount = 0;
@@ -35,7 +46,7 @@ int readNumber() {
 }
 
 void loadSongs() {
-    ifstream in("musics.txt");
+    ifstream in(dataFile("musics.txt"));
     string line;
     while (getline(in, line) && songCount < MAX_SONGS) {
         size_t a = line.find('|'), b = line.find('|', a + 1), c = line.find('|', b + 1);
@@ -55,22 +66,22 @@ void loadSongs() {
 }
 
 void loadLists() {
-    ifstream in("playlist.txt");
+    ifstream in(dataFile("playlist.txt"));
     string line;
     int current = -1;
     while (getline(in, line) && listCount < MAX_LISTS) {
         if (line.substr(0, 2) == "P|") { current = listCount++; lists[current].name = line.substr(2); }
         else if (current >= 0 && line.substr(0, 2) == "S|") {
-            try { int id = stoi(line.substr(2)); if (findSong(id)) lists[current].songs.add(id); }
+            try { int id = stoi(line.substr(2)); if (findSong(id) && !lists[current].songs.contains(id)) lists[current].songs.add(id); }
             catch (...) {}
         }
     }
 }
 
 void save() {
-    ofstream out("musics.txt");
+    ofstream out(dataFile("musics.txt"));
     for (int i = 0; i < songCount; ++i) out << songs[i].id << '|' << songs[i].title << '|' << songs[i].artist << '|' << songs[i].plays << '\n';
-    ofstream file("playlist.txt");
+    ofstream file(dataFile("playlist.txt"));
     for (int i = 0; i < listCount; ++i) {
         file << "P|" << lists[i].name << '\n';
         for (int j = 0, id; (id = lists[i].songs.get(j)) != -1; ++j) file << "S|" << id << '\n';

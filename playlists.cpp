@@ -33,8 +33,9 @@ void createList() {
         showLibrary();
         cout << "Song ID: ";
         int id = readNumber();
-        if (findSong(id)) { lists[index].songs.add(id); cout << "Song successfully added\n"; }
-        else cout << "Song doesn't exist.\n";
+        if (!findSong(id)) cout << "Song doesn't exist.\n";
+        else if (lists[index].songs.contains(id)) cout << "Song is already in this playlist.\n";
+        else { lists[index].songs.add(id); cout << "Song successfully added\n"; }
     }
     save();
 }
@@ -46,6 +47,7 @@ void addSong() {
     cout << "Song ID: ";
     int id = readNumber();
     if (!findSong(id)) { cout << "Song doesn't exist.\n"; return; }
+    if (lists[index].songs.contains(id)) { cout << "Song is already in this playlist.\n"; return; }
     lists[index].songs.add(id);
     save();
     cout << "Song successfully added\n";

@@ -14,6 +14,7 @@ extern int resultCount;
 Song* findSong(int id);
 void showSong(int id);
 int readNumber();
+void setDataFolder(const char* executablePath);
 void loadSongs();
 void loadLists();
 void save();

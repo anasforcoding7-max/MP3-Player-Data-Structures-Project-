@@ -12,6 +12,11 @@ void SongList::add(int id) {
     last = node;
 }
 
+bool SongList::contains(int id) const {
+    for (Node *node = first; node; node = node->next) if (node->id == id) return true;
+    return false;
+}
+
 int SongList::get(int position) const {
     Node *node = first;
     while (position-- > 0 && node) node = node->next;
@@ -48,13 +53,6 @@ bool SongList::remove(int position) {
 }
 
 template <class T>
-void Tree<T>::add(Node *&node, T value) {
-    if (!node) node = new Node(value);
-    else if (value < node->value) add(node->left, value);
-    else add(node->right, value);
-}
-
-template <class T>
 void Tree<T>::print(Node *node, int order) const {
     if (!node) return;
     if (order == 1) showSong(node->value);
@@ -74,7 +72,20 @@ void Tree<T>::clear(Node *node) {
 }
 
 template <class T> Tree<T>::~Tree() { clear(root); }
-template <class T> void Tree<T>::add(T value) { add(root, value); }
+template <class T> void Tree<T>::add(T value) {
+    Node *node = new Node(value);
+    if (!root) { root = node; return; }
+    Node *nodes[MAX_SONGS];
+    int first = 0, last = 0;
+    nodes[last++] = root;
+    while (first < last) {
+        Node *parent = nodes[first++];
+        if (!parent->left) { parent->left = node; return; }
+        nodes[last++] = parent->left;
+        if (!parent->right) { parent->right = node; return; }
+        nodes[last++] = parent->right;
+    }
+}
 template <class T> void Tree<T>::display(int order) const { print(root, order); }
 
 template class Tree<int>;
