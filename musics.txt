@@ -1,13 +1,12 @@
-﻿# id|title|artist|play_count
-1|Blinding Lights|The Weeknd|0
-2|Levitating|Dua Lipa|0
+1|Blinding Lights|The Weeknd|3
+2|Levitating|Dua Lipa|1
 3|As It Was|Harry Styles|0
 4|Bad Habits|Ed Sheeran|0
 5|Stay|The Kid LAROI|0
 6|Save Your Tears|The Weeknd|0
 7|Easy On Me|Adele|0
 8|Heat Waves|Glass Animals|0
-9|Peaches|Justin Bieber|0
+9|Peaches|Justin Bieber|1
 10|Drivers License|Olivia Rodrigo|0
 11|Flowers|Miley Cyrus|0
 12|Cruel Summer|Taylor Swift|0
