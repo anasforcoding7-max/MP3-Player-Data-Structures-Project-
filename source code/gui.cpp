@@ -1,5 +1,5 @@
-#include "../player.h"
-#include "../binary_tree.h"
+#include "player.h"
+#include "binary_tree.h"
 #include <QtWidgets>
 
 class PlayerWindow : public QWidget {
@@ -68,13 +68,20 @@ class PlayerWindow : public QWidget {
 
     void editPlaylist(bool add) {
         if (!current) return message("Create a playlist first.");
-        QListWidget& list = add ? library : tracks;
-        if (list.selectedItems().isEmpty()) return message("Select a song first.");
-        int row = list.currentRow();
+        int count = current->songs.size();
         if (add) {
-            if (!current->songs.append(results[row])) return message("Already in this playlist.");
+            if (library.selectedItems().isEmpty()) return message("Select a song first.");
+            bool ok;
+            int position = QInputDialog::getInt(this, "Add song", "Position in saved playlist:",
+                                                count + 1, 1, count + 1, 1, &ok);
+            if (!ok) return;
+            if (!current->songs.insert(results[library.currentRow()], position))
+                return message("Already in this playlist.");
+            shuffle.setCurrentIndex(0);
         } else {
-            current->songs.remove(positions[row] + 1);
+            if (count == 0) return message("Playlist is empty.");
+            if (tracks.selectedItems().isEmpty()) return message("Select a song first.");
+            current->songs.remove(positions[tracks.currentRow()] + 1);
         }
         player.savePlaylists();
         showPlaylist();
