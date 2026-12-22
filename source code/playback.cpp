@@ -94,7 +94,7 @@ void Player::recordPlay(int index) {
 
     playNumber++;
     song.lastPlay = playNumber;
-    saveSongs();
+    savePlayCounts();
 }
 
 void Player::showLastPlayed() const {

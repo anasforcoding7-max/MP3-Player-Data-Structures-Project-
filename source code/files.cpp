@@ -31,22 +31,21 @@ int Player::findSong(int id) const {
 
 bool parseSong(const string& line, Song& song) {
     istringstream row(line);
-    string id, plays;
+    string id;
 
     getline(row, id, '|');
     getline(row, song.title, '|');
     getline(row, song.artist, '|');
-    getline(row, plays);
 
     try {
         song.id = stoi(id);
-        song.plays = stoll(plays);
+        song.plays = 0;
     } catch (const exception&) {
         return false;
     }
     song.lastPlay = 0;
     if (song.title.empty() || song.artist.empty()) return false;
-    return song.id > 0 && song.plays >= 0;
+    return song.id > 0;
 }
 
 bool Player::loadSongs() {
@@ -75,49 +74,31 @@ bool Player::loadSongs() {
 
 bool Player::loadProfile(const string& user) {
     if (!loadSongs()) return false;
-    if (lowercase(user) == "default") {
-        playlistFile = "playlist.txt";
-    } else {
-        playlistFile = user + "_playlist.txt";
-        playsFile = user + "_plays.txt";
-        for (int i = 0; i < songCount; i++) library[i].plays = 0;
+    playlistFile = user + "_playlist.txt";
+    playsFile = user + "_plays.txt";
 
-        ifstream file(playsFile);
-        string line;
-        while (getline(file, line)) {
-            istringstream row(line);
-            int id;
-            long long plays;
-            if (!(row >> id >> plays) || plays < 0) continue;
-            int index = findSong(id);
-            if (index != -1) library[index].plays = plays;
-        }
+    ifstream file(playsFile);
+    string line;
+    while (getline(file, line)) {
+        istringstream row(line);
+        int id;
+        long long plays;
+        if (!(row >> id >> plays) || plays < 0) continue;
+        int index = findSong(id);
+        if (index != -1) library[index].plays = plays;
     }
     loadPlaylists();
     return true;
 }
 
-void Player::saveSongs() const {
-    if (!playsFile.empty()) {
-        ofstream file(playsFile);
-        if (!file) {
-            cout << "Could not save " << playsFile << ".\n";
-            return;
-        }
-        for (int i = 0; i < songCount; i++)
-            file << library[i].id << ' ' << library[i].plays << '\n';
-        return;
-    }
-
-    ofstream file("musics.txt");
+void Player::savePlayCounts() const {
+    ofstream file(playsFile);
     if (!file) {
-        cout << "Could not save musics.txt.\n";
+        cout << "Could not save " << playsFile << ".\n";
         return;
     }
-    for (int i = 0; i < songCount; i++) {
-        const Song& song = library[i];
-        file << song.id << '|' << song.title << '|' << song.artist << '|' << song.plays << '\n';
-    }
+    for (int i = 0; i < songCount; i++)
+        file << library[i].id << ' ' << library[i].plays << '\n';
 }
 
 void Player::loadPlaylists() {

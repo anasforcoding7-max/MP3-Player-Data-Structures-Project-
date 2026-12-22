@@ -34,7 +34,7 @@ private:
     int findSong(int id) const;
     bool loadProfile(const std::string& user);
     bool loadSongs();
-    void saveSongs() const;
+    void savePlayCounts() const;
     void loadPlaylists();
     void savePlaylists() const;
 

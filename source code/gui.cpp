@@ -4,6 +4,7 @@
 
 class PlayerWindow : public QWidget {
     Player player;
+    QGridLayout grid{this};
     QLineEdit search;
     QComboBox sort, playlists, shuffle;
     QListWidget library, tracks;
@@ -43,12 +44,11 @@ class PlayerWindow : public QWidget {
         for (int i = 0; i < playlists.currentIndex(); i++) current = current->next;
         BinaryTree<int> tree;
         int count = 0;
-        if (current) {
-            for (SongNode* node = current->songs.first(); node; node = node->next) {
-                songs[count] = node->songIndex;
-                positions[count] = count;
-                tree.add(count++);
-            }
+        SongNode* first = current ? current->songs.first() : nullptr;
+        for (SongNode* node = first; node; node = node->next) {
+            songs[count] = node->songIndex;
+            positions[count] = count;
+            tree.add(count++);
         }
         tree.traverse(shuffle.currentIndex(), positions);
         for (int i = 0; i < count; i++) tracks.addItem(title(songs[positions[i]]));
@@ -68,8 +68,9 @@ class PlayerWindow : public QWidget {
 
     void editPlaylist(bool add) {
         if (!current) return message("Create a playlist first.");
-        int row = add ? library.currentRow() : tracks.currentRow();
-        if (row < 0 || (add && library.selectedItems().isEmpty())) return message("Select a song first.");
+        QListWidget& list = add ? library : tracks;
+        if (list.selectedItems().isEmpty()) return message("Select a song first.");
+        int row = list.currentRow();
         if (add) {
             if (!current->songs.append(results[row])) return message("Already in this playlist.");
         } else {
@@ -93,14 +94,28 @@ class PlayerWindow : public QWidget {
         QMessageBox::information(this, "Music Player", text);
     }
 
-public:
-    void start() {
-        bool ok;
-        QString user = QInputDialog::getText(this, "Music Player", "Username", QLineEdit::Normal, "", &ok);
-        if (!ok) return;
-        if (!validUsername(user.toStdString())) return message("Use letters, numbers or underscores.");
-        if (!player.loadProfile(user.toStdString())) return message("Could not load songs.");
-        setWindowTitle("Music Player - " + user);
+    void findSongs() {
+        if (!search.text().isEmpty()) player.history.push(search.text().toStdString());
+        sort.setCurrentIndex(0);
+        showLibrary();
+    }
+
+    void showHistory() {
+        Stack<std::string> copy = player.history;
+        std::string query;
+        QStringList history;
+        while (copy.pop(query)) history.append(QString::fromStdString(query));
+        message(history.isEmpty() ? "No searches yet." : history.join("\n"));
+    }
+
+    template <class Action>
+    void button(QString text, int row, int column, Action action) {
+        QPushButton* b = new QPushButton(text);
+        grid.addWidget(b, row, column);
+        connect(b, &QPushButton::clicked, this, action);
+    }
+
+    void setupLayout() {
         resize(880, 480);
         search.setPlaceholderText("Song or artist");
         search.setClearButtonEnabled(true);
@@ -109,43 +124,39 @@ public:
         for (Playlist* p = player.firstPlaylist; p; p = p->next)
             playlists.addItem(QString::fromStdString(p->name));
 
-        auto grid = new QGridLayout(this);
-        auto button = [this, grid](QString name, int row, int column, auto action) {
-            auto b = new QPushButton(name);
-            grid->addWidget(b, row, column);
-            connect(b, &QPushButton::clicked, this, action);
-        };
-        grid->addWidget(&search, 0, 0);
-        grid->addWidget(&sort, 1, 0);
-        grid->addWidget(&playlists, 0, 2);
-        grid->addWidget(&shuffle, 1, 2);
-        grid->addWidget(&total, 1, 3);
-        grid->addWidget(&library, 2, 0, 1, 2);
-        grid->addWidget(&tracks, 2, 2, 1, 2);
-        grid->addWidget(&last, 4, 0, 1, 4);
-        auto findSongs = [this] {
-            if (!search.text().isEmpty()) player.history.push(search.text().toStdString());
-            sort.setCurrentIndex(0);
-            showLibrary();
-        };
-        button("Search", 0, 1, findSongs);
-        button("History", 1, 1, [this] {
-            Stack<std::string> copy = player.history;
-            std::string query;
-            QStringList history;
-            while (copy.pop(query)) history << QString::fromStdString(query);
-            message(history.isEmpty() ? "No searches yet." : history.join("\n"));
-        });
-        button("New playlist", 0, 3, [this] { createPlaylist(); });
+        grid.addWidget(&search, 0, 0);
+        grid.addWidget(&sort, 1, 0);
+        grid.addWidget(&playlists, 0, 2);
+        grid.addWidget(&shuffle, 1, 2);
+        grid.addWidget(&total, 1, 3);
+        grid.addWidget(&library, 2, 0, 1, 2);
+        grid.addWidget(&tracks, 2, 2, 1, 2);
+        grid.addWidget(&last, 4, 0, 1, 4);
+
+        button("Search", 0, 1, &PlayerWindow::findSongs);
+        button("History", 1, 1, &PlayerWindow::showHistory);
+        button("New playlist", 0, 3, &PlayerWindow::createPlaylist);
         button("Play from library", 3, 0, [this] { play(true); });
         button("Add", 3, 1, [this] { editPlaylist(true); });
         button("Play from playlist", 3, 2, [this] { play(false); });
         button("Remove", 3, 3, [this] { editPlaylist(false); });
-        connect(&search, &QLineEdit::returnPressed, this, findSongs);
+
+        connect(&search, &QLineEdit::returnPressed, this, &PlayerWindow::findSongs);
         connect(&search, &QLineEdit::textChanged, this, &PlayerWindow::showLibrary);
         connect(&sort, &QComboBox::currentIndexChanged, this, &PlayerWindow::showLibrary);
         connect(&playlists, &QComboBox::currentIndexChanged, this, &PlayerWindow::showPlaylist);
         connect(&shuffle, &QComboBox::currentIndexChanged, this, &PlayerWindow::showPlaylist);
+    }
+
+public:
+    void start() {
+        QString user = QInputDialog::getText(this, "Music Player", "Username");
+        if (user.isNull()) return;
+        if (!validUsername(user.toStdString())) return message("Use letters, numbers or underscores.");
+        if (!player.loadProfile(user.toStdString())) return message("Could not load songs.");
+
+        setWindowTitle("Music Player - " + user);
+        setupLayout();
         showLibrary();
         showPlaylist();
         show();
