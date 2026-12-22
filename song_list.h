@@ -1,29 +1,29 @@
 #pragma once
 
-#include "project_limits.h"
+// A node stores a zero-based library index. Two playlists can refer to the
+// same song and share its play count while keeping their own order.
+struct SongNode {
+    int songIndex;
+    SongNode* previous;
+    SongNode* next;
+};
 
-// Stores playlist song IDs in the order they were added.
 class SongList {
 private:
-    struct Node {
-        int songId;
-        Node* previous;
-        Node* next;
-        Node(int id);
-    };
-    Node* first;
-    Node* last;
-    int songCount;
+    SongNode* head = nullptr;
+    SongNode* tail = nullptr;
+    int count = 0;
+
+    // Playlist positions start at 1, as they do in the menu.
+    SongNode* nodeAt(int position) const;
+    bool contains(int songIndex) const;
+
 public:
-    SongList();
     ~SongList();
-    // Returns false if the song is already listed or the list is full.
-    bool add(int songId);
-    // Positions start at zero. Returns false when the position is invalid.
-    bool get(int position, int& songId) const;
-    bool remove(int position);
+    SongNode* first() const;
     int size() const;
-    void clear();
-    // Transfers nodes without copying them, used when playlists are shifted.
-    void moveFrom(SongList& other);
+    bool append(int songIndex);
+    // Position 1 inserts at the front. Position size() + 1 adds at the end.
+    bool insert(int songIndex, int position);
+    bool remove(int position);
 };

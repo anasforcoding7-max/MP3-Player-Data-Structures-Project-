@@ -1,70 +1,80 @@
 #include "song_list.h"
 
-SongList::Node::Node(int id) : songId(id), previous(nullptr), next(nullptr) {}
-
-SongList::SongList() : first(nullptr), last(nullptr), songCount(0) {}
+SongNode* SongList::nodeAt(int position) const {
+    SongNode* current = head;
+    for (int i = 1; i < position; i++) {
+        current = current->next;
+    }
+    return current;
+}
 
 SongList::~SongList() {
-    clear();
+    // Removing the first node moves head forward and leaves the library untouched.
+    while (head != nullptr) {
+        remove(1);
+    }
 }
 
-bool SongList::add(int songId) {
-    if (songCount == MAX_SONGS) return false;
-    for (Node* current = first; current != nullptr; current = current->next)
-        if (current->songId == songId) return false;
-    Node* node = new Node(songId);
-    node->previous = last;
-    if (last == nullptr) first = node;
-    else last->next = node;
-    last = node;
-    ++songCount;
-    return true;
+SongNode* SongList::first() const {
+    return head;
 }
 
-bool SongList::get(int position, int& songId) const {
-    if (position < 0 || position >= songCount) return false;
-    Node* current = first;
-    for (int i = 0; i < position; ++i) current = current->next;
-    songId = current->songId;
+int SongList::size() const {
+    return count;
+}
+
+bool SongList::contains(int songIndex) const {
+    SongNode* current = head;
+    while (current != nullptr) {
+        if (current->songIndex == songIndex) return true;
+        current = current->next;
+    }
+    return false;
+}
+
+bool SongList::append(int songIndex) {
+    return insert(songIndex, count + 1);
+}
+
+bool SongList::insert(int songIndex, int position) {
+    if (position < 1 || position > count + 1) return false;
+    if (songIndex < 0 || contains(songIndex)) return false;
+
+    // At the end, the old tail is the left neighbour and there is no right one.
+    SongNode* left = tail;
+    SongNode* right = nullptr;
+    if (position <= count) {
+        right = nodeAt(position);
+        left = right->previous;
+    }
+
+    // Point the new node at both neighbours, then make them point back to it.
+    SongNode* node = new SongNode{songIndex, left, right};
+    if (left == nullptr) head = node;
+    else left->next = node;
+
+    if (right == nullptr) tail = node;
+    else right->previous = node;
+
+    count++;
     return true;
 }
 
 bool SongList::remove(int position) {
-    if (position < 0 || position >= songCount) return false;
-    Node* current = first;
-    for (int i = 0; i < position; ++i) current = current->next;
-    // Repair both links around the removed node, including list endpoints.
-    if (current->previous == nullptr) first = current->next;
-    else current->previous->next = current->next;
-    if (current->next == nullptr) last = current->previous;
-    else current->next->previous = current->previous;
-    delete current;
-    --songCount;
+    if (position < 1 || position > count) return false;
+
+    SongNode* node = nodeAt(position);
+    SongNode* left = node->previous;
+    SongNode* right = node->next;
+
+    // Link the two neighbours, or update the head or tail at an end.
+    if (left == nullptr) head = right;
+    else left->next = right;
+
+    if (right == nullptr) tail = left;
+    else right->previous = left;
+
+    delete node;
+    count--;
     return true;
-}
-
-int SongList::size() const { return songCount; }
-
-void SongList::clear() {
-    Node* current = first;
-    while (current != nullptr) {
-        Node* next = current->next;
-        delete current;
-        current = next;
-    }
-    first = nullptr;
-    last = nullptr;
-    songCount = 0;
-}
-
-// Take ownership of another list's nodes; leave the source empty.
-void SongList::moveFrom(SongList& other) {
-    if (this == &other) return;
-    clear();
-    first = other.first;
-    last = other.last;
-    songCount = other.songCount;
-    other.first = nullptr;
-    other.last = nullptr;
-    other.songCount = 0;
 }

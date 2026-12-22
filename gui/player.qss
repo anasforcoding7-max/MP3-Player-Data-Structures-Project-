@@ -1,0 +1,17 @@
+QWidget { font: 14px "Segoe UI"; color: #1a3051; background: #f3f6fb; }
+QLabel { font-weight: 600; padding: 6px 0; }
+QLabel#title { font-size: 24px; color: #174aa0; padding-bottom: 12px; }
+QLabel#status { color: #516581; font-weight: 400; }
+QLineEdit, QComboBox, QPushButton, QTreeWidget {
+    border: 1px solid #d3dcea; background: white; border-radius: 6px; padding: 7px;
+}
+QComboBox QLineEdit { border: none; padding: 0; }
+QPushButton { font-weight: 600; padding: 7px 14px; }
+QPushButton:hover { background: #e5efff; }
+QPushButton#primary { background: #2258bd; color: white; border-color: #2258bd; }
+QPushButton#primary:hover { background: #18479f; }
+QTreeWidget { padding: 0; }
+QHeaderView::section { background: #e7eef9; padding: 9px; font-weight: 600; border: none; }
+QTreeWidget::item { padding: 6px 3px; }
+QTreeWidget::item:selected { color: #14489b; background: #dceaff; }
+QTreeWidget::item:hover { background: #edf4ff; }

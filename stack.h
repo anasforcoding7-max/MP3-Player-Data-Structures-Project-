@@ -1,18 +1,15 @@
 #pragma once
 
-#include "project_limits.h"
-
-#include <string>
-
-// Fixed-size stack. Position zero from getRecent is the newest item.
+// The newest saved search is on top. Once full, the stack ignores new pushes.
 template <class T>
 class Stack {
 private:
-    T items[MAX_HISTORY];
-    int itemCount;
+    static const int CAPACITY = 100;
+    T items[CAPACITY];
+    int count = 0;
+
 public:
-    Stack();
-    // When full, push removes the oldest item before adding the new one.
-    void push(const T& item);
-    bool getRecent(int position, T& item) const;
+    bool empty() const;
+    void push(T value);
+    bool pop(T& value);
 };

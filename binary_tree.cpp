@@ -1,31 +1,56 @@
 #include "binary_tree.h"
 
+// The left child is at 2*i + 1 and the right child is at 2*i + 2.
+// Once i reaches count, that branch has no more nodes.
+// Preorder records the root before visiting either subtree.
 template <class T>
-BinaryTree<T>::BinaryTree() : itemCount(0) {}
+void BinaryTree<T>::preorder(int i, T result[], int& position) const {
+    if (i >= count) return;
 
+    result[position] = items[i];
+    position++;
+    preorder(2 * i + 1, result, position);
+    preorder(2 * i + 2, result, position);
+}
+
+// Inorder records the root between the left and right subtrees.
 template <class T>
-bool BinaryTree<T>::add(const T& item) {
-    if (itemCount == MAX_SONGS) return false;
-    items[itemCount++] = item;
-    return true;
+void BinaryTree<T>::inorder(int i, T result[], int& position) const {
+    if (i >= count) return;
+
+    inorder(2 * i + 1, result, position);
+    result[position] = items[i];
+    position++;
+    inorder(2 * i + 2, result, position);
+}
+
+// Postorder records the root after both subtrees.
+template <class T>
+void BinaryTree<T>::postorder(int i, T result[], int& position) const {
+    if (i >= count) return;
+
+    postorder(2 * i + 1, result, position);
+    postorder(2 * i + 2, result, position);
+    result[position] = items[i];
+    position++;
 }
 
 template <class T>
-void BinaryTree<T>::addToOrder(int index, int order, T result[], int& resultCount) const {
-    if (index >= itemCount) return;
-    if (order == 1) result[resultCount++] = items[index];
-    addToOrder(index * 2 + 1, order, result, resultCount);
-    if (order == 2) result[resultCount++] = items[index];
-    addToOrder(index * 2 + 2, order, result, resultCount);
-    if (order == 3) result[resultCount++] = items[index];
+void BinaryTree<T>::add(T value) {
+    if (count == MAX_SONGS) return;
+    items[count] = value;
+    count++;
 }
 
 template <class T>
-int BinaryTree<T>::getOrder(int order, T result[]) const {
-    if (order < 1 || order > 3) return 0;
-    int resultCount = 0;
-    addToOrder(0, order, result, resultCount);
-    return resultCount;
+void BinaryTree<T>::traverse(int order, T result[]) const {
+    int position = 0;
+    switch (order) {
+        case 1: preorder(0, result, position); break;
+        case 2: inorder(0, result, position); break;
+        case 3: postorder(0, result, position); break;
+    }
 }
 
+// Generate the integer tree here because shuffle stores library indexes.
 template class BinaryTree<int>;

@@ -1,29 +1,27 @@
 #include "stack.h"
-
 #include <string>
 
 template <class T>
-Stack<T>::Stack() : itemCount(0) {}
-
-template <class T>
-void Stack<T>::push(const T& item) {
-    // Keep the newest MAX_HISTORY entries by dropping the oldest when full.
-    if (itemCount == MAX_HISTORY) {
-        for (int i = 1; i < MAX_HISTORY; ++i) items[i - 1] = items[i];
-        --itemCount;
-    }
-    items[itemCount] = item;
-    ++itemCount;
+bool Stack<T>::empty() const {
+    return count == 0;
 }
 
-// Position zero means the top of the stack; larger positions go back in time.
 template <class T>
-bool Stack<T>::getRecent(int position, T& item) const {
-    if (position < 0 || position >= itemCount) return false;
-    item = items[itemCount - position - 1];
+void Stack<T>::push(T value) {
+    if (count == CAPACITY) return;
+    items[count] = value;
+    count++;
+}
+
+template <class T>
+bool Stack<T>::pop(T& value) {
+    if (empty()) return false;
+
+    // count is the next free slot, so step back one slot to reach the top.
+    count--;
+    value = items[count];
     return true;
 }
 
-// These are the two types used by the player.
-template class Stack<int>;
+// The template definitions live in this .cpp, so generate the string stack here.
 template class Stack<std::string>;
