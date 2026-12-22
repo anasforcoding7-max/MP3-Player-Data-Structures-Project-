@@ -1,5 +1,6 @@
 #include "player.h"
 #include <exception>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <sstream>
@@ -49,7 +50,9 @@ bool parseSong(const string& line, Song& song) {
 }
 
 bool Player::loadSongs() {
-    ifstream file("musics.txt");
+    // Both executables use the same library. A standalone copy can keep it beside the exe.
+    ifstream file("source code/musics.txt");
+    if (!file) file.open("musics.txt");
     string line;
     while (getline(file, line)) {
         Song song;
@@ -74,10 +77,19 @@ bool Player::loadSongs() {
 
 bool Player::loadProfile(const string& user) {
     if (!loadSongs()) return false;
-    playlistFile = user + "_playlist.txt";
-    playsFile = user + "_plays.txt";
+    string folder = "users/" + user + "/";
+    error_code error;
+    filesystem::create_directories(folder, error);
+    if (error) {
+        cout << "Could not create the profile folder.\n";
+        return false;
+    }
+    playlistFile = folder + "playlist.txt";
+    playsFile = folder + "plays.txt";
 
+    // Read an older profile until the user first saves in the new folder.
     ifstream file(playsFile);
+    if (!file) file.open(user + "_plays.txt");
     string line;
     while (getline(file, line)) {
         istringstream row(line);
@@ -87,7 +99,9 @@ bool Player::loadProfile(const string& user) {
         int index = findSong(id);
         if (index != -1) library[index].plays = plays;
     }
-    loadPlaylists();
+    ifstream playlists(playlistFile);
+    if (!playlists) playlists.open(user + "_playlist.txt");
+    loadPlaylists(playlists);
     return true;
 }
 
@@ -101,11 +115,11 @@ void Player::savePlayCounts() const {
         file << library[i].id << ' ' << library[i].plays << '\n';
 }
 
-void Player::loadPlaylists() {
-    ifstream file(playlistFile);
+void Player::loadPlaylists(istream& file) {
     Playlist* current = nullptr;
     string line;
 
+    // P starts a playlist. Each S below it belongs to that playlist.
     while (getline(file, line)) {
         if (line.substr(0, 2) == "P|") {
             string name = line.substr(2);
@@ -115,6 +129,7 @@ void Player::loadPlaylists() {
             istringstream row(line.substr(2));
             int id;
             if (!(row >> id)) continue;
+            // The ID stays the same if the library file is reordered.
             int index = findSong(id);
             if (index != -1) current->songs.append(index);
         }

@@ -1,5 +1,8 @@
 #include "binary_tree.h"
 
+// For a parent at i, the children are at 2*i + 1 and 2*i + 2.
+// All recursive calls share position so they fill the next free result slot.
+
 template <class T>
 void BinaryTree<T>::preorder(int i, T result[], int& position) const {
     if (i >= count) return;

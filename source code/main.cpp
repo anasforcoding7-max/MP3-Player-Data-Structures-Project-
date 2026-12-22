@@ -1,4 +1,5 @@
 #include "player.h"
+#include <filesystem>
 #include <iostream>
 
 using namespace std;
@@ -84,7 +85,13 @@ void Player::run() {
 }
 
 #ifndef PLAYER_GUI
-int main() {
+int main(int argc, char* argv[]) {
+    // Start beside the executable even when launched from another folder.
+    if (argc > 0) {
+        auto folder = filesystem::absolute(argv[0]).parent_path();
+        if (folder.filename() == "source code") folder = folder.parent_path();
+        filesystem::current_path(folder);
+    }
     Player player;
     player.run();
     return 0;

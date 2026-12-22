@@ -92,6 +92,7 @@ void Player::recordPlay(int index) {
     Song& song = library[index];
     song.plays++;
 
+    // The session number tells us which song was played most recently.
     playNumber++;
     song.lastPlay = playNumber;
     savePlayCounts();
@@ -109,6 +110,7 @@ void Player::showLastPlayed() const {
 void Player::showHistory() const {
     if (history.empty()) cout << "Search history is empty.\n";
 
+    // Popping a copy lets the user open history again.
     Stack<string> copy = history;
     string query;
     while (copy.pop(query)) {

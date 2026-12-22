@@ -3,6 +3,7 @@
 #include "song.h"
 #include "song_list.h"
 #include "stack.h"
+#include <iosfwd>
 #include <string>
 
 struct Playlist {
@@ -35,7 +36,7 @@ private:
     bool loadProfile(const std::string& user);
     bool loadSongs();
     void savePlayCounts() const;
-    void loadPlaylists();
+    void loadPlaylists(std::istream& file);
     void savePlaylists() const;
 
     Playlist* appendPlaylist(std::string name);

@@ -57,6 +57,7 @@ void Player::createPlaylist() {
         display(*playlist);
     }
     cout << "Playlist created. Total songs: " << playlist->songs.size() << '\n';
+    if (playlist->songs.size() == 0) cout << "Playlist is empty.\n";
     savePlaylists();
 }
 
@@ -99,6 +100,7 @@ void Player::deleteSong(Playlist& playlist) {
     int position = askNumber("Song number to delete: ");
     if (playlist.songs.remove(position)) {
         cout << "Song deleted successfully\n";
+        if (playlist.songs.size() == 0) cout << "Playlist is empty.\n";
         savePlaylists();
     } else {
         cout << "Song doesn't exist\n";
@@ -145,6 +147,7 @@ void Player::shuffleSongs(const SongList& songs) {
         node = node->next;
     }
 
+    // Show the traversal without changing the saved links between songs.
     int shuffled[MAX_SONGS];
     tree.traverse(order, shuffled);
     for (int i = 0; i < songs.size(); i++) {

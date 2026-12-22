@@ -39,6 +39,7 @@ bool SongList::insert(int songIndex, int position) {
     if (position < 1 || position > count + 1) return false;
     if (songIndex < 0 || contains(songIndex)) return false;
 
+    // At the end, the old tail is the only neighbor of the new song.
     SongNode* left = tail;
     SongNode* right = nullptr;
     if (position <= count) {
@@ -64,6 +65,7 @@ bool SongList::remove(int position) {
     SongNode* left = node->previous;
     SongNode* right = node->next;
 
+    // Join the neighbors, updating both ends if this was the only song.
     if (left == nullptr) head = right;
     else left->next = right;
 

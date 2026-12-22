@@ -8,7 +8,7 @@ class PlayerWindow : public QWidget {
     QLineEdit search;
     QComboBox sort, playlists, shuffle;
     QListWidget library, tracks;
-    QLabel total, last{"No songs played yet"};
+    QLabel total, status, last{"No songs played yet"};
     Playlist* current = nullptr;
     int results[MAX_SONGS], songs[MAX_SONGS], positions[MAX_SONGS];
 
@@ -26,6 +26,7 @@ class PlayerWindow : public QWidget {
             if (!title(i).contains(search.text(), Qt::CaseInsensitive)) continue;
             if (order == 3 && !song.lastPlay) continue;
             if (order == 4 && !song.plays) continue;
+            // Each visible row keeps its original library index after sorting.
             results[count++] = i;
         }
         player.sortResults(results, count, order == 4 ? 1 : order);
@@ -39,6 +40,7 @@ class PlayerWindow : public QWidget {
     }
 
     void showPlaylist() {
+        status.clear();
         tracks.clear();
         current = player.firstPlaylist;
         for (int i = 0; i < playlists.currentIndex(); i++) current = current->next;
@@ -53,6 +55,7 @@ class PlayerWindow : public QWidget {
         tree.traverse(shuffle.currentIndex(), positions);
         for (int i = 0; i < count; i++) tracks.addItem(title(songs[positions[i]]));
         total.setText(QString("%1 songs").arg(count));
+        if (current && count == 0) total.setText("0 songs - Playlist is empty.");
     }
 
     void createPlaylist() {
@@ -81,10 +84,13 @@ class PlayerWindow : public QWidget {
         } else {
             if (count == 0) return message("Playlist is empty.");
             if (tracks.selectedItems().isEmpty()) return message("Select a song first.");
-            current->songs.remove(positions[tracks.currentRow()] + 1);
+            // Shuffled rows start at zero. The linked list uses saved positions starting at one.
+            int position = positions[tracks.currentRow()] + 1;
+            if (!current->songs.remove(position)) return message("Song doesn't exist");
         }
         player.savePlaylists();
         showPlaylist();
+        status.setText(add ? "Song successfully added" : "Song deleted successfully");
     }
 
     void play(bool fromLibrary) {
@@ -138,7 +144,8 @@ class PlayerWindow : public QWidget {
         grid.addWidget(&total, 1, 3);
         grid.addWidget(&library, 2, 0, 1, 2);
         grid.addWidget(&tracks, 2, 2, 1, 2);
-        grid.addWidget(&last, 4, 0, 1, 4);
+        grid.addWidget(&last, 4, 0, 1, 2);
+        grid.addWidget(&status, 4, 2, 1, 2);
 
         button("Search", 0, 1, &PlayerWindow::findSongs);
         button("History", 1, 1, &PlayerWindow::showHistory);
@@ -160,7 +167,7 @@ public:
         QString user = QInputDialog::getText(this, "Music Player", "Username");
         if (user.isNull()) return;
         if (!validUsername(user.toStdString())) return message("Use letters, numbers or underscores.");
-        if (!player.loadProfile(user.toStdString())) return message("Could not load songs.");
+        if (!player.loadProfile(user.toStdString())) return message("Could not load the profile.");
 
         setWindowTitle("Music Player - " + user);
         setupLayout();
