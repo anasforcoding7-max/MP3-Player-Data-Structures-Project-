@@ -1,11 +1,11 @@
 #include "player.h"
+#include <exception>
 #include <fstream>
 #include <iostream>
 #include <sstream>
 
 using namespace std;
 
-// Use these songs only when musics.txt has no usable rows.
 const int DEFAULT_COUNT = 12;
 const Song DEFAULT_SONGS[DEFAULT_COUNT] = {
     {1, "Blinding Lights", "The Weeknd", 0, 0},
@@ -22,8 +22,6 @@ const Song DEFAULT_SONGS[DEFAULT_COUNT] = {
     {12, "Cruel Summer", "Taylor Swift", 0, 0}
 };
 
-// IDs can have gaps. For example, song 42 might be at library[3].
-// Return its array index, or -1 if the ID is missing.
 int Player::findSong(int id) const {
     for (int i = 0; i < songCount; i++) {
         if (library[i].id == id) return i;
@@ -31,14 +29,21 @@ int Player::findSong(int id) const {
     return -1;
 }
 
-// Each song is saved as ID|title|artist|plays.
 bool parseSong(const string& line, Song& song) {
     istringstream row(line);
-    char separator;
-    if (!(row >> song.id >> separator) || separator != '|') return false;
+    string id, plays;
+
+    getline(row, id, '|');
     getline(row, song.title, '|');
     getline(row, song.artist, '|');
-    if (!(row >> song.plays)) return false;
+    getline(row, plays);
+
+    try {
+        song.id = stoi(id);
+        song.plays = stoll(plays);
+    } catch (const exception&) {
+        return false;
+    }
     song.lastPlay = 0;
     if (song.title.empty() || song.artist.empty()) return false;
     return song.id > 0 && song.plays >= 0;
@@ -51,7 +56,6 @@ bool Player::loadSongs() {
         Song song;
         if (!parseSong(line, song)) continue;
         if (findSong(song.id) != -1) continue;
-        // Saving a partial library later would erase the songs that didn't fit.
         if (songCount == MAX_SONGS) {
             cout << "Library exceeds 100 songs. Files left unchanged.\n";
             return false;
@@ -69,7 +73,6 @@ bool Player::loadSongs() {
     return true;
 }
 
-// Both interfaces use this same login path. Only default keeps the original counts.
 bool Player::loadProfile(const string& user) {
     if (!loadSongs()) return false;
     if (lowercase(user) == "default") {
@@ -79,7 +82,6 @@ bool Player::loadProfile(const string& user) {
         playsFile = user + "_plays.txt";
         for (int i = 0; i < songCount; i++) library[i].plays = 0;
 
-        // A new profile has no file yet. Each saved row holds a song ID and its count.
         ifstream file(playsFile);
         string line;
         while (getline(file, line)) {
@@ -123,12 +125,9 @@ void Player::loadPlaylists() {
     Playlist* current = nullptr;
     string line;
 
-    // For example, P|Gym followed by S|8 adds song ID 8 to Gym.
-    // A new profile starts empty because there's no file to read yet.
     while (getline(file, line)) {
         if (line.substr(0, 2) == "P|") {
             string name = line.substr(2);
-            // A blank name ends the previous playlist, even if more song rows follow.
             current = nullptr;
             if (!name.empty()) current = appendPlaylist(name);
         } else if (line.substr(0, 2) == "S|" && current != nullptr) {
@@ -151,7 +150,6 @@ void Player::savePlaylists() const {
     while (playlist != nullptr) {
         file << "P|" << playlist->name << '\n';
         SongNode* node = playlist->songs.first();
-        // Save IDs so reordering musics.txt won't change which songs we load.
         while (node != nullptr) {
             file << "S|" << library[node->songIndex].id << '\n';
             node = node->next;

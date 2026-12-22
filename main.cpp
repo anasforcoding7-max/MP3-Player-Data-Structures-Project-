@@ -11,7 +11,6 @@ string ask(string prompt) {
     return line;
 }
 
-// A failed read returns -1, which is outside every menu's valid range.
 int askNumber(string prompt) {
     cout << prompt;
     int value;
@@ -20,7 +19,6 @@ int askNumber(string prompt) {
         cin.clear();
         value = -1;
     }
-    // Consume the rest of the line so the next getline can read a fresh answer.
     cin.ignore(10000, '\n');
     return value;
 }
@@ -42,7 +40,6 @@ void showMenu(string user) {
 }
 
 Player::~Player() {
-    // Save the next playlist before deleting this one and its song nodes.
     while (firstPlaylist != nullptr) {
         Playlist* old = firstPlaylist;
         firstPlaylist = firstPlaylist->next;
@@ -50,7 +47,6 @@ Player::~Player() {
     }
 }
 
-// The username becomes part of a filename, so keep path characters out.
 bool validUsername(const string& name) {
     const string allowed = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_";
     return !name.empty() && name.find_first_not_of(allowed) == string::npos;
@@ -73,7 +69,6 @@ void Player::run() {
         switch (choice) {
             case 0: return;
             case 1: createPlaylist(); break;
-            // These actions all start by asking which playlist to use.
             case 2: case 3: case 4: case 5: case 6: case 12:
                 playlistAction(choice);
                 break;

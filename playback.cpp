@@ -26,7 +26,6 @@ bool shouldSwap(const Song& left, const Song& right, int order) {
     }
 }
 
-// Bubble sort moves indexes so each playlist still points to the same songs.
 void Player::sortResults(int indexes[], int count, int order) const {
     for (int end = count - 1; end > 0; end--) {
         for (int i = 0; i < end; i++) {
@@ -47,7 +46,6 @@ int Player::search() {
         cout << "Search cannot be empty.\n";
         return 0;
     }
-    // Keep the user's spelling in history, even if the search finds no matches.
     history.push(query);
     query = lowercase(query);
 
@@ -84,16 +82,18 @@ void Player::playSong() {
         return;
     }
 
-    // Result 1 is at searchResults[0]. Its value tells us where to find the song.
-    lastPlayed = searchResults[choice - 1];
-    Song& song = library[lastPlayed];
+    recordPlay(searchResults[choice - 1]);
+    cout << "Now playing: ";
+    showSong(library[lastPlayed]);
+}
+
+void Player::recordPlay(int index) {
+    lastPlayed = index;
+    Song& song = library[index];
     song.plays++;
 
-    // Playing a song again replaces its previous place in the recent list.
     playNumber++;
     song.lastPlay = playNumber;
-    cout << "Now playing: ";
-    showSong(song);
     saveSongs();
 }
 
@@ -109,7 +109,6 @@ void Player::showLastPlayed() const {
 void Player::showHistory() const {
     if (history.empty()) cout << "Search history is empty.\n";
 
-    // Pop a copy so viewing the history does not erase it.
     Stack<string> copy = history;
     string query;
     while (copy.pop(query)) {
@@ -127,8 +126,6 @@ void Player::rankSongs(bool topFive) {
         return;
     }
 
-    // Recent songs come from this session. Top five uses the saved play counts.
-    // The regular most/least played rankings also include songs with zero plays.
     int ranked[MAX_SONGS];
     int count = 0;
     for (int i = 0; i < songCount; i++) {

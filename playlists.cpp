@@ -5,7 +5,6 @@
 
 using namespace std;
 
-// Both loading and creating playlists add to the end to keep menu numbers in order.
 Playlist* Player::appendPlaylist(string name) {
     Playlist* playlist = new Playlist;
     playlist->name = name;
@@ -74,8 +73,6 @@ void Player::addSong(SongList& songs) {
         return;
     }
 
-    // With three songs, positions 1 to 3 insert before a song. Position 4 appends.
-    // Pressing Enter keeps that last position.
     int lastPosition = songs.size() + 1;
     int position = lastPosition;
     string answer = ask("Position (1 to " + to_string(lastPosition) + ", Enter for end): ");
@@ -99,7 +96,6 @@ void Player::deleteSong(Playlist& playlist) {
     display(playlist);
     if (playlist.songs.size() == 0) return;
 
-    // Delete by the number just displayed. A song can have a different ID in the library.
     int position = askNumber("Song number to delete: ");
     if (playlist.songs.remove(position)) {
         cout << "Song deleted successfully\n";
@@ -120,8 +116,6 @@ void Player::managePlaylist(Playlist* playlist, Playlist* previous) {
         playlist->name = name;
         cout << "Playlist renamed.\n";
     } else if (action == 2) {
-        // If we're deleting the first playlist, move the start of the chain forward.
-        // Otherwise, tell the previous playlist to skip over this one.
         if (previous == nullptr) firstPlaylist = playlist->next;
         else previous->next = playlist->next;
         delete playlist;
@@ -144,7 +138,6 @@ void Player::shuffleSongs(const SongList& songs) {
         return;
     }
 
-    // Shuffle displays a tree traversal. The original playlist stays in its saved order.
     BinaryTree<int> tree;
     SongNode* node = songs.first();
     while (node != nullptr) {
@@ -178,7 +171,6 @@ void Player::playlistAction(int choice) {
         return;
     }
 
-    // Keep the previous playlist in case the user chooses to delete this one.
     Playlist* previous = nullptr;
     current = firstPlaylist;
     for (int i = 1; i < selected; i++) {

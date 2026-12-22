@@ -9,7 +9,6 @@ SongNode* SongList::nodeAt(int position) const {
 }
 
 SongList::~SongList() {
-    // Removing the first node moves head forward and leaves the library untouched.
     while (head != nullptr) {
         remove(1);
     }
@@ -40,7 +39,6 @@ bool SongList::insert(int songIndex, int position) {
     if (position < 1 || position > count + 1) return false;
     if (songIndex < 0 || contains(songIndex)) return false;
 
-    // At the end, the old tail is the left neighbour and there is no right one.
     SongNode* left = tail;
     SongNode* right = nullptr;
     if (position <= count) {
@@ -48,7 +46,6 @@ bool SongList::insert(int songIndex, int position) {
         left = right->previous;
     }
 
-    // Point the new node at both neighbours, then make them point back to it.
     SongNode* node = new SongNode{songIndex, left, right};
     if (left == nullptr) head = node;
     else left->next = node;
@@ -67,7 +64,6 @@ bool SongList::remove(int position) {
     SongNode* left = node->previous;
     SongNode* right = node->next;
 
-    // Link the two neighbours, or update the head or tail at an end.
     if (left == nullptr) head = right;
     else left->next = right;
 

@@ -1,6 +1,5 @@
 #pragma once
 
-// The newest saved search is on top. Once full, the stack ignores new pushes.
 template <class T>
 class Stack {
 private:

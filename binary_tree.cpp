@@ -1,8 +1,5 @@
 #include "binary_tree.h"
 
-// The left child is at 2*i + 1 and the right child is at 2*i + 2.
-// Once i reaches count, that branch has no more nodes.
-// Preorder records the root before visiting either subtree.
 template <class T>
 void BinaryTree<T>::preorder(int i, T result[], int& position) const {
     if (i >= count) return;
@@ -13,7 +10,6 @@ void BinaryTree<T>::preorder(int i, T result[], int& position) const {
     preorder(2 * i + 2, result, position);
 }
 
-// Inorder records the root between the left and right subtrees.
 template <class T>
 void BinaryTree<T>::inorder(int i, T result[], int& position) const {
     if (i >= count) return;
@@ -24,7 +20,6 @@ void BinaryTree<T>::inorder(int i, T result[], int& position) const {
     inorder(2 * i + 2, result, position);
 }
 
-// Postorder records the root after both subtrees.
 template <class T>
 void BinaryTree<T>::postorder(int i, T result[], int& position) const {
     if (i >= count) return;
@@ -52,5 +47,4 @@ void BinaryTree<T>::traverse(int order, T result[]) const {
     }
 }
 
-// Generate the integer tree here because shuffle stores library indexes.
 template class BinaryTree<int>;
